@@ -1,90 +1,60 @@
 import {
-  pgTable,
-  serial,
-  text,
-  numeric,
-  boolean,
-  timestamp,
-  date,
+  sqliteTable,
   integer,
-} from "drizzle-orm/pg-core";
+  text,
+  primaryKey,
+} from "drizzle-orm/sqlite-core";
 import { relations } from "drizzle-orm";
 
 /**
  * Anagrafica dei soci della Comunità Energetica Rinnovabile (CER).
  * L'energia condivisa è il parametro usato per ripartire il TIP del GSE.
  */
-export const soci = pgTable("soci", {
-  id: serial("id").primaryKey(),
+export const soci = sqliteTable("soci", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   nome: text("nome").notNull(),
   codicePod: text("codice_pod"),
   tipo: text("tipo").notNull().default("persona_fisica"), // persona_fisica | persona_giuridica
-  energiaCondivisaKwh: numeric("energia_condivisa_kwh", {
-    precision: 14,
-    scale: 3,
-  })
+  energiaCondivisaKwh: text("energia_condivisa_kwh").notNull().default("0"),
+  consumoTotaleKwh: text("consumo_totale_kwh"),
+  isProduttore: integer("is_produttore", { mode: "boolean" })
     .notNull()
-    .default("0"),
-  consumoTotaleKwh: numeric("consumo_totale_kwh", {
-    precision: 14,
-    scale: 3,
-  }),
-  isProduttore: boolean("is_produttore").notNull().default(false),
-  isConsumatore: boolean("is_consumatore").notNull().default(true),
-  attivo: boolean("attivo").notNull().default(true),
-  createdAt: timestamp("created_at", { withTimezone: true })
+    .default(false),
+  isConsumatore: integer("is_consumatore", { mode: "boolean" })
     .notNull()
-    .defaultNow(),
+    .default(true),
+  attivo: integer("attivo", { mode: "boolean" }).notNull().default(true),
+  createdAt: text("created_at").notNull(),
 });
 
 /**
- * Sessione di ripartizione del contributo TIP (Tariffa di Incentivazione per la
+ * Sessione di ripartizione del contributo TIP (Tariffa di Incentivamento per la
  * Produzione) erogato dal GSE per un determinato periodo.
  */
-export const ripartizioni = pgTable("ripartizioni", {
-  id: serial("id").primaryKey(),
+export const ripartizioni = sqliteTable("ripartizioni", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   periodo: text("periodo").notNull(),
-  dataInizio: date("data_inizio"),
-  dataFine: date("data_fine"),
-  importoTip: numeric("importo_tip", { precision: 14, scale: 2 }).notNull(),
-  trattenutaAssociazionePct: numeric("trattenuta_associazione_pct", {
-    precision: 5,
-    scale: 2,
-  })
+  dataInizio: text("data_inizio"),
+  dataFine: text("data_fine"),
+  importoTip: text("importo_tip").notNull(),
+  trattenutaAssociazionePct: text("trattenuta_associazione_pct")
     .notNull()
     .default("0"),
-  importoTrattenuta: numeric("importo_trattenuta", {
-    precision: 14,
-    scale: 2,
-  })
-    .notNull()
-    .default("0"),
-  importoDaRipartire: numeric("importo_da_ripartire", {
-    precision: 14,
-    scale: 2,
-  }).notNull(),
+  importoTrattenuta: text("importo_trattenuta").notNull().default("0"),
+  importoDaRipartire: text("importo_da_ripartire").notNull(),
   criterio: text("criterio").notNull().default("proporzionale"),
-  importoProduttori: numeric("importo_produttori", {
-    precision: 14,
-    scale: 2,
-  }).notNull().default("0"),
-  importoConsumatori: numeric("importo_consumatori", {
-    precision: 14,
-    scale: 2,
-  }).notNull().default("0"),
+  importoProduttori: text("importo_produttori").notNull().default("0"),
+  importoConsumatori: text("importo_consumatori").notNull().default("0"),
   note: text("note"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
+  createdAt: text("created_at").notNull(),
 });
 
 /**
- * Quota spettante a ciascun socio per una ripartizione.
- * I valori sono snapshottati per preservare lo storico anche in caso di
- * modifica o cancellazione del socio.
+ * Quota spettante a ciascun socio per una ripartizione (snapshottata per lo
+ * storico, così sopravvive a modifiche/eliminazioni del socio).
  */
-export const quoteRipartizione = pgTable("quote_ripartizione", {
-  id: serial("id").primaryKey(),
+export const quoteRipartizione = sqliteTable("quote_ripartizione", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   ripartizioneId: integer("ripartizione_id")
     .notNull()
     .references(() => ripartizioni.id, { onDelete: "cascade" }),
@@ -93,12 +63,18 @@ export const quoteRipartizione = pgTable("quote_ripartizione", {
   }),
   socioNome: text("socio_nome").notNull(),
   gruppo: text("gruppo").notNull().default("tutti"),
-  energiaCondivisaKwh: numeric("energia_condivisa_kwh", {
-    precision: 14,
-    scale: 3,
-  }).notNull(),
-  quotaPct: numeric("quota_pct", { precision: 9, scale: 4 }).notNull(),
-  importo: numeric("importo", { precision: 14, scale: 2 }).notNull(),
+  energiaCondivisaKwh: text("energia_condivisa_kwh").notNull(),
+  quotaPct: text("quota_pct").notNull(),
+  importo: text("importo").notNull(),
+});
+
+/**
+ * Impostazioni dell'applicazione (password admin, nome associazione, ecc.).
+ * Chiave/valore, così un backup le esporta insieme ai dati.
+ */
+export const impostazioni = sqliteTable("impostazioni", {
+  key: text("key").notNull().primaryKey(),
+  value: text("value"),
 });
 
 export const sociRelations = relations(soci, ({ many }) => ({

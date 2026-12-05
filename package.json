@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "better-sqlite3": "^13.2.0",
     "dotenv": "17.3.1",
     "drizzle-orm": "0.45.2",
     "next": "16.4.6",

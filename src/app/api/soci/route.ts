@@ -76,6 +76,7 @@ export async function POST(req: Request) {
         isProduttore: body.isProduttore === true,
         isConsumatore: body.isConsumatore === true,
         attivo: body.attivo === false ? false : true,
+        createdAt: new Date().toISOString(),
       })
       .returning();
 

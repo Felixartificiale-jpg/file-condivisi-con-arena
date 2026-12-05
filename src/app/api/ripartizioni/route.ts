@@ -105,7 +105,6 @@ export async function POST(req: Request) {
       ? body.criterio
       : "proporzionale";
 
-    // Recupera i soci attivi per la ripartizione.
     const sociAttivi = await db
       .select()
       .from(soci)
@@ -177,6 +176,7 @@ export async function POST(req: Request) {
         importoProduttori: risultato.importoProduttori.toString(),
         importoConsumatori: risultato.importoConsumatori.toString(),
         note: body.note ? String(body.note).trim() : null,
+        createdAt: new Date().toISOString(),
       })
       .returning();
 

@@ -16,6 +16,8 @@ function serialize(row: SocioRow) {
     energiaCondivisaKwh: Number(row.energiaCondivisaKwh),
     consumoTotaleKwh:
       row.consumoTotaleKwh === null ? null : Number(row.consumoTotaleKwh),
+    isProduttore: row.isProduttore,
+    isConsumatore: row.isConsumatore,
     attivo: row.attivo,
     createdAt: row.createdAt,
   };
@@ -74,14 +76,14 @@ export async function PUT(
       values.consumoTotaleKwh =
         consumo === null || Number.isNaN(consumo) ? null : consumo.toString();
     }
-    if (body.attivo !== undefined) {
-      values.attivo = Boolean(body.attivo);
-    }
     if (body.isProduttore !== undefined) {
       values.isProduttore = Boolean(body.isProduttore);
     }
     if (body.isConsumatore !== undefined) {
       values.isConsumatore = Boolean(body.isConsumatore);
+    }
+    if (body.attivo !== undefined) {
+      values.attivo = Boolean(body.attivo);
     }
 
     const [updated] = await db
@@ -115,9 +117,8 @@ export async function DELETE(
       return NextResponse.json({ error: "ID non valido" }, { status: 400 });
     }
 
-    // Verifica se il socio è presente in ripartizioni storiche.
     const [ref] = await db
-      .select({ count: soci.id })
+      .select({ id: soci.id })
       .from(soci)
       .where(eq(soci.id, socioId))
       .limit(1);
@@ -133,7 +134,7 @@ export async function DELETE(
     return NextResponse.json({ ok: true });
   } catch (err: unknown) {
     const message =
-      err instanceof Error && /violates foreign key/i.test(err.message)
+      err instanceof Error && /foreign key/i.test(err.message)
         ? "Impossibile eliminare: il socio è presente in ripartizioni storiche."
         : "Errore di eliminazione";
     console.error("DELETE /api/soci/[id]", err);
