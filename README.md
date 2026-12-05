@@ -1,56 +1,37 @@
-# CER · Riparto TIP
+# CER · Ripartizione TIP del GSE
 
-Applicazione web per gestire l’anagrafica dei soci e ripartire gli importi TIP ricevuti dal GSE.
+Applicazione web (Next.js + PostgreSQL/Drizzle) per le **Comunità Energetiche
+Rinnovabili (CER)** che devono ripartire il contributo **TIP** (Tariffa di
+Incentivazione per la Produzione) erogato dal GSE tra i propri soci.
 
 ## Funzionalità
 
-- Anagrafica soci con caselle **Consumatore** e **Produttore**.
-- Criteri di riparto: quote uguali, energia condivisa, quote personalizzate e **60 e 40**.
-- Nel criterio 60 e 40: 60% del netto ai produttori e 40% ai consumatori, in parti uguali dentro ciascun gruppo.
-- I soci con entrambe le caselle selezionate sono prosumer e partecipano a entrambe le quote.
-- Accantonamento percentuale per la CER.
-- Anteprima in tempo reale, quadratura automatica dei centesimi e storico dei riparti.
-- Esportazione CSV compatibile con Excel.
+- **Anagrafica Soci**: nome/ragione sociale, POD, tipo (fisica/giuridica),
+  energia condivisa (kWh), consumo, ruolo **Produttore** / **Consumatore**,
+  stato attivo/inattivo.
+- **Criteri di riparto**:
+  - *Proporzionale all'energia condivisa* (ogni socio in base alla propria
+    energia condivisa).
+  - **60 / 40**: il 60% del contributo ai soci **produttori** e il 40% ai soci
+    **consumatori**, ciascun pool distribuito proporzionalmente all'energia
+    condivisa. Un socio "prosumer" (produttore + consumatore) riceve da entrambi
+    i pool.
+- **Trattenuta gestione**: percentuale trattenuta dall'associazione prima della
+  ripartizione ai soci.
+- **Storico**: ripartizioni salvate, dettaglio, badge criterio/ruolo ed
+  **esportazione CSV**.
 
-## Requisiti
-
-- Node.js 20.9 o successivo.
-- PostgreSQL 14 o successivo.
-- npm.
-
-## Installazione
-
-1. Installare le dipendenze:
-
-   ```bash
-   npm install
-   ```
-
-2. Creare il file `.env` partendo da `.env.example` e impostare `DATABASE_URL` con i dati del proprio database PostgreSQL.
-
-3. Creare le tabelle:
-
-   ```bash
-   npx drizzle-kit push
-   ```
-
-4. Avviare in sviluppo:
-
-   ```bash
-   npm run dev
-   ```
-
-   Aprire `http://localhost:3000`.
-
-## Produzione
+## Avvio in locale
 
 ```bash
-npm run build
-npm run start
+npm install
+cp .env.example .env        # poi imposta DATABASE_URL
+npx drizzle-kit push        # crea le tabelle soci / ripartizioni / quote_ripartizione
+npm run dev                 # http://localhost:3000
 ```
 
-## Nota
+## Note
 
-Lo strumento ripartisce internamente l’importo ricevuto dal GSE; non calcola la TIP spettante. Il criterio utilizzato deve essere coerente con statuto, regolamento e delibere della CER.
-
-L’archivio contiene il codice sorgente, non i dati presenti nell’istanza online. Prima di pubblicare l’applicazione su Internet è consigliabile aggiungere autenticazione e controllo degli accessi.
+L'arrotondamento al centesimo usa il metodo del resto maggiore, per cui la somma
+delle quote coincide esattamente con l'importo da ripartire. I calcoli sono a
+scopo gestionale: verifica sempre con il tuo commercialista.

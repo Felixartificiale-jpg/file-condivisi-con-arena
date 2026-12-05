@@ -1,5 +1,5 @@
-import { CerDashboard } from "@/components/cer-dashboard";
+import Dashboard from "@/components/Dashboard";
 
 export default function HomePage() {
-  return <CerDashboard />;
+  return <Dashboard />;
 }

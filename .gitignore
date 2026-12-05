@@ -1,20 +1,7 @@
-# Dipendenze e build
-node_modules/
-.next/
-out/
-build/
-
-# Configurazione locale e segreti
+node_modules
+.next
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
-# Log e file temporanei
-*.log
-*.tsbuildinfo
+public/*.zip
 .DS_Store
-
-# Archivi generati localmente
-/public/downloads/
+*.log
+next-env.d.ts
