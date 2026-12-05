@@ -63,19 +63,43 @@ export async function POST(req: Request) {
   }
 
   try {
-    // Svuota le tabelle (l'ordine rispetta le foreign key).
+    // Svuota le tabelle dati (l'ordine rispetta le foreign key).
+    // Non svuotiamo le impostazioni ora: le gestiamo dopo, per preservare la
+    // password che il coordinatore ha già eventualmente impostato.
     await db.delete(quoteRipartizione);
     await db.delete(ripartizioni);
     await db.delete(soci);
-    await db.delete(impostazioni);
+
+    // Importa le impostazioni, ma preserva la password/sessione se già
+    // configurate (passaggio di consegne tra persone).
+    const existingHash = await db
+      .select({ value: impostazioni.value })
+      .from(impostazioni)
+      .where(eq(impostazioni.key, "admin_password_hash"))
+      .get();
+    const passwordAlreadyConfigured = !!existingHash?.value;
 
     if (Array.isArray(data.impostazioni)) {
       for (const i of data.impostazioni) {
         if (i && typeof i.key === "string") {
-          await db.insert(impostazioni).values({
-            key: i.key,
-            value: i.value === undefined ? null : String(i.value),
-          });
+          const key = i.key;
+          // Non sovrascrivere password e sessione se c'è già una password.
+          if (
+            passwordAlreadyConfigured &&
+            (key === "admin_password_hash" || key === "session_token")
+          ) {
+            continue;
+          }
+          await db
+            .insert(impostazioni)
+            .values({
+              key,
+              value: i.value === undefined ? null : String(i.value),
+            })
+            .onConflictDoUpdate({
+              target: impostazioni.key,
+              set: { value: i.value === undefined ? null : String(i.value) },
+            });
         }
       }
     }

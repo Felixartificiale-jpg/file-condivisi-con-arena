@@ -67,8 +67,9 @@ export default function ImpostazioniPanel({ onChanged }: Props) {
         <div className="rounded-xl border border-slate-200 p-4">
           <h3 className="font-medium text-slate-900">Carica backup</h3>
           <p className="mt-1 text-sm text-slate-500">
-            Sostituisce i dati attuali con quelli del file. La password viene
-            importata insieme ai dati.
+            Sostituisce soci e ripartizioni con quelli del file. Se hai già
+            impostato una password su questa installazione, quella non viene
+            toccata (il coordinatore continua a usare la sua).
           </p>
           <input
             ref={fileRef}
