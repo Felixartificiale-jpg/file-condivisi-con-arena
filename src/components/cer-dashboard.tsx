@@ -34,6 +34,7 @@ import { DistributionHistory } from "./distribution-history";
 import { MemberModal } from "./member-modal";
 import { RoleBadge } from "./modal";
 import { NewDistribution } from "./new-distribution";
+import { ExportDialog } from "./export-dialog";
 import { SettingsPanel } from "./settings-panel";
 
 type Tab = "overview" | "new" | "members" | "history" | "settings";
@@ -642,6 +643,7 @@ function MembersPanel({
   onDelete: (member: Member) => void;
 }) {
   const [search, setSearch] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
   const filteredMembers = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return members;
@@ -673,6 +675,18 @@ function MembersPanel({
           <Plus size={18} />
           Aggiungi socio
         </button>
+        <button
+          type="button"
+          onClick={() => setExportOpen(true)}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+        >
+          Esporta soci
+        </button>
+        <ExportDialog
+          open={exportOpen}
+          onClose={() => setExportOpen(false)}
+          defaultScope="members"
+        />
       </div>
 
       {members.length === 0 ? (

@@ -205,7 +205,7 @@ function parseUsers(value: unknown): BackupUser[] {
   });
 }
 
-function parseMembers(value: unknown): BackupMember[] {
+export function parseMembers(value: unknown): BackupMember[] {
   return array(value, "members").map((entry) => {
     const row = record(entry);
     const role = row.role;
@@ -227,7 +227,7 @@ function parseMembers(value: unknown): BackupMember[] {
   });
 }
 
-function parseDistributions(value: unknown): BackupDistribution[] {
+export function parseDistributions(value: unknown): BackupDistribution[] {
   return array(value, "distributions").map((entry) => {
     const row = record(entry);
     const method = row.method;
@@ -256,7 +256,7 @@ function parseDistributions(value: unknown): BackupDistribution[] {
   });
 }
 
-function parseAllocations(value: unknown): BackupAllocation[] {
+export function parseAllocations(value: unknown): BackupAllocation[] {
   return array(value, "allocations").map((entry) => {
     const row = record(entry);
     return {

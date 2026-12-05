@@ -21,6 +21,7 @@ import {
   safeFilename,
   type Distribution,
 } from "@/lib/cer";
+import { ExportDialog } from "./export-dialog";
 import { Modal } from "./modal";
 import { DistributionMethodIcon } from "./new-distribution";
 
@@ -34,6 +35,7 @@ export function DistributionHistory({
   onNotify: (message: string, type?: "success" | "error") => void;
 }) {
   const [detail, setDetail] = useState<Distribution | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const [loadingId, setLoadingId] = useState("");
   const [deleting, setDeleting] = useState(false);
 
@@ -118,6 +120,22 @@ export function DistributionHistory({
         </p>
       </div>
 
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setExportOpen(true)}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+        >
+          <Download size={16} />
+          Esporta riparti
+        </button>
+        <ExportDialog
+          open={exportOpen}
+          onClose={() => setExportOpen(false)}
+          defaultScope="distributions"
+          onNotify={onNotify}
+        />
+      </div>
       {distributions.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
           <FileSpreadsheet className="mx-auto text-slate-300" size={38} />

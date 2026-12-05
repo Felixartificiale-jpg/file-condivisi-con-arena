@@ -19,6 +19,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { AppRole, SessionUser } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/auth";
 import { apiFetch } from "@/lib/client-api";
+import { ImportDataCard } from "./import-data-card";
 import { Modal } from "./modal";
 
 type ManagedUser = {
@@ -516,6 +517,7 @@ export function SettingsPanel({
         </div>
 
         <aside className="space-y-6">
+          <ImportDataCard onNotify={onNotify} />
           {isAdmin ? (
             <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.035)]">
               <div className="flex items-center gap-3">
