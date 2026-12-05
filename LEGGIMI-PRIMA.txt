@@ -1,0 +1,51 @@
+===========================================================
+  CER · Ripartizione TIP del GSE - ISTRUZIONI PER WINDOWS
+===========================================================
+
+1) Installa Node.js (SOLO LA PRIMA VOLTA):
+   - Apri:  https://nodejs.org
+   - Scarica la versione LTS (pulsante verde, es. 20.x o 22.x)
+   - Installala con Next/Next/Installa (lascia TUTTO com'e')
+   - Riavvia il PC dopo l'installazione.
+
+2) Avvia il programma:
+   - FAI DOPPIO CLIC SUL FILE:
+         0_AVVIA_IL_PROGRAMMA.bat
+   - Si aprira' una finestra NERA (Prompt dei comandi).
+   - LASCIALA APERTA mentre usi il programma.
+   - Dopo qualche secondo si aprira' automaticamente il browser
+     su:  http://localhost:3000
+
+   SE FACCENDO DOPPIO CLIC SI APRE NODE.JS (schermata verde/nera con
+   scritto "Welcome to Node.js" e un "> "), invece di eseguire il file
+   Windows lo ha aperto con il programma sbagliato. In tal caso:
+
+     - clicca col TASTO DESTRO su 0_AVVIA_IL_PROGRAMMA.bat
+     - "Apri con..." → "Scegli un'altra app"
+     - cerca e seleziona **"Prompt dei comandi di Windows"**
+       (o "Windows Command Processor")
+     - (in Windows 11: "Altre app" → scorri in fondo →
+       "Cerca un'altra app in questo PC" → vai in
+        C:\Windows\System32\cmd.exe  )
+     - metti la spunta "Usa sempre questa app per aprire i file .bat"
+     - clicca OK. Poi fai di nuovo doppio clic.
+
+3) Al primo avvio ti verra' chiesto di CREARE UNA PASSWORD
+   (es. la password dell'associazione). Servira' per accedere.
+
+4) I DATI DOVE STANNO?
+   - Sono salvati nel file "cer.db" che si CREA AUTOMATICAMENTE nella
+     cartella del programma, al primo avvio.
+   - Non c'e' nessun server da installare: tutto gira in locale sul PC.
+   - Puoi copiare cer.db su chiavetta per fare un backup grezzo
+     (a programma chiuso).
+   - Oppure usa la scheda "Impostazioni" → "Scarica backup" per
+     esportare/importare un file JSON di backup.
+
+5) Per chiudere il programma:
+   - Chiudi la finestra nera, oppure premi Ctrl+C dentro di essa.
+
+6) Per riaprirlo:
+   - Fai di nuovo doppio clic su 0_AVVIA_IL_PROGRAMMA.bat.
+   - I soci e le ripartizioni rimarranno salvati (cer.db).
+===========================================================
