@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { members } from "@/db/schema";
+import { authenticate } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +19,11 @@ function parseNumber(value: unknown) {
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
+  const auth = await authenticate(request);
+  if (auth instanceof Response) return auth;
   try {
     const { id } = await context.params;
+    const database = await getDb();
     const body = await request.json();
     const name = cleanText(body.name);
     const email = cleanText(body.email);
@@ -51,7 +55,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       );
     }
 
-    const [member] = await db
+    const [member] = await database
       .update(members)
       .set({
         name,
@@ -82,13 +86,16 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: Request, context: RouteContext) {
+export async function DELETE(request: Request, context: RouteContext) {
+  const auth = await authenticate(request);
+  if (auth instanceof Response) return auth;
   try {
     const { id } = await context.params;
-    const [member] = await db
+    const database = await getDb();
+    const [member] = await database
       .delete(members)
       .where(eq(members.id, id))
-      .returning({ id: members.id });
+      .returning();
 
     if (!member) {
       return NextResponse.json(

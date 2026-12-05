@@ -9,8 +9,10 @@ import {
   History,
   LayoutDashboard,
   LoaderCircle,
+  LogOut,
   Plus,
   Search,
+  Settings,
   SunMedium,
   Trash2,
   Users,
@@ -19,6 +21,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { SessionUser } from "@/lib/auth";
+import { apiFetch } from "@/lib/client-api";
 import {
   formatCurrency,
   formatNumber,
@@ -30,8 +34,9 @@ import { DistributionHistory } from "./distribution-history";
 import { MemberModal } from "./member-modal";
 import { RoleBadge } from "./modal";
 import { NewDistribution } from "./new-distribution";
+import { SettingsPanel } from "./settings-panel";
 
-type Tab = "overview" | "new" | "members" | "history";
+type Tab = "overview" | "new" | "members" | "history" | "settings";
 type Toast = { message: string; type: "success" | "error" } | null;
 
 const navItems: Array<{ id: Tab; label: string; icon: LucideIcon }> = [
@@ -39,9 +44,10 @@ const navItems: Array<{ id: Tab; label: string; icon: LucideIcon }> = [
   { id: "new", label: "Nuovo riparto", icon: CircleDollarSign },
   { id: "members", label: "Soci", icon: Users },
   { id: "history", label: "Storico", icon: History },
+  { id: "settings", label: "Impostazioni", icon: Settings },
 ];
 
-export function CerDashboard() {
+export function CerDashboard({ currentUser }: { currentUser: SessionUser }) {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [members, setMembers] = useState<Member[]>([]);
   const [distributions, setDistributions] = useState<Distribution[]>([]);
@@ -63,8 +69,8 @@ export function CerDashboard() {
     setLoadError("");
     try {
       const [membersResponse, distributionsResponse] = await Promise.all([
-        fetch("/api/members", { cache: "no-store" }),
-        fetch("/api/distributions", { cache: "no-store" }),
+        apiFetch("/api/members"),
+        apiFetch("/api/distributions"),
       ]);
       const [membersData, distributionsData] = await Promise.all([
         membersResponse.json(),
@@ -132,7 +138,7 @@ export function CerDashboard() {
       return;
     }
     try {
-      const response = await fetch(`/api/members/${member.id}`, {
+      const response = await apiFetch(`/api/members/${member.id}`, {
         method: "DELETE",
       });
       const data = await response.json();
@@ -182,9 +188,27 @@ export function CerDashboard() {
               </span>
             </span>
           </button>
-          <div className="hidden items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3.5 py-1.5 text-xs font-medium text-emerald-800 sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Area operativa CER
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="text-xs font-medium text-slate-700">
+                {currentUser.displayName}
+              </p>
+              <p className="mt-0.5 text-[10px] uppercase tracking-wide text-slate-400">
+                {currentUser.role === "admin" ? "Amministratore" : "Operatore"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch("/api/auth/logout", { method: "POST" });
+                window.location.reload();
+              }}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-500 transition hover:border-red-100 hover:bg-red-50 hover:text-red-600"
+              title="Esci dall’area riservata"
+            >
+              <LogOut size={16} />
+              <span className="hidden md:inline">Esci</span>
+            </button>
           </div>
         </div>
         <nav className="mx-auto flex max-w-[1440px] gap-1 overflow-x-auto px-5 sm:px-8">
@@ -286,6 +310,9 @@ export function CerDashboard() {
                 }
                 onNotify={notify}
               />
+            ) : null}
+            {activeTab === "settings" ? (
+              <SettingsPanel currentUser={currentUser} onNotify={notify} />
             ) : null}
           </>
         )}

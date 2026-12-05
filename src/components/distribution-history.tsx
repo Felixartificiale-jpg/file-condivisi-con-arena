@@ -10,6 +10,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { useState } from "react";
+import { apiFetch } from "@/lib/client-api";
 import {
   downloadCsv,
   formatCurrency,
@@ -86,7 +87,7 @@ export function DistributionHistory({
     }
     setDeleting(true);
     try {
-      const response = await fetch(`/api/distributions/${detail.id}`, {
+      const response = await apiFetch(`/api/distributions/${detail.id}`, {
         method: "DELETE",
       });
       const data = await response.json();

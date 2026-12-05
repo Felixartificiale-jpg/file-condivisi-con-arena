@@ -11,6 +11,10 @@ build/
 .env.test.local
 .env.production.local
 
+# Database locale e backup con dati dell'associazione
+/data/
+backup-cer-*.json
+
 # Log e file temporanei
 *.log
 *.tsbuildinfo

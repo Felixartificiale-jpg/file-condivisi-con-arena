@@ -2,6 +2,7 @@
 
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { apiFetch } from "@/lib/client-api";
 import type { Member, MemberRole } from "@/lib/cer";
 import { Modal } from "./modal";
 
@@ -64,7 +65,7 @@ export function MemberModal({
     setSaving(true);
     setError("");
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         member ? `/api/members/${member.id}` : "/api/members",
         {
           method: member ? "PATCH" : "POST",

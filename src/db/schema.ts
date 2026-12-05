@@ -25,6 +25,23 @@ export const distributionMethod = pgEnum("distribution_method", [
   "split_60_40",
 ]);
 
+export const userRole = pgEnum("user_role", ["admin", "operator"]);
+
+export const appUsers = pgTable("app_users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  username: text("username").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: userRole("role").notNull().default("operator"),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
 export const members = pgTable(
   "members",
   {
@@ -129,3 +146,5 @@ export type NewMember = typeof members.$inferInsert;
 export type Distribution = typeof distributions.$inferSelect;
 export type DistributionAllocation =
   typeof distributionAllocations.$inferSelect;
+export type AppUser = typeof appUsers.$inferSelect;
+export type SafeAppUser = Omit<AppUser, "passwordHash">;

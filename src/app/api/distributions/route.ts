@@ -1,11 +1,12 @@
 import { desc, inArray } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import {
   distributionAllocations,
   distributions,
   members,
 } from "@/db/schema";
+import { authenticate } from "@/lib/auth-server";
 import { calculatePreview, type DistributionMethod } from "@/lib/cer";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +21,12 @@ function parseNumber(value: unknown) {
   return Number(value.trim().replace(",", "."));
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const auth = await authenticate(request);
+  if (auth instanceof Response) return auth;
   try {
-    const rows = await db
+    const database = await getDb();
+    const rows = await database
       .select()
       .from(distributions)
       .orderBy(desc(distributions.createdAt));
@@ -37,6 +41,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await authenticate(request);
+  if (auth instanceof Response) return auth;
   try {
     const body = await request.json();
     const title = cleanText(body.title);
@@ -124,7 +130,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const result = await db.transaction(async (tx) => {
+    const database = await getDb();
+    const result = await database.transaction(async (tx) => {
       const memberRows = await tx
         .select()
         .from(members)

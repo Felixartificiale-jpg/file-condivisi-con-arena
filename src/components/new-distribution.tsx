@@ -15,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { apiFetch } from "@/lib/client-api";
 import {
   calculatePreview,
   downloadCsv,
@@ -186,7 +187,7 @@ export function NewDistribution({
     setSaving(true);
     setError("");
     try {
-      const response = await fetch("/api/distributions", {
+      const response = await apiFetch("/api/distributions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

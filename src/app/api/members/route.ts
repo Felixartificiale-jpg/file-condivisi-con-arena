@@ -1,7 +1,8 @@
 import { asc, desc } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { members } from "@/db/schema";
+import { authenticate } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +16,12 @@ function parseNumber(value: unknown) {
   return Number(value.trim().replace(",", "."));
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const auth = await authenticate(request);
+  if (auth instanceof Response) return auth;
   try {
-    const rows = await db
+    const database = await getDb();
+    const rows = await database
       .select()
       .from(members)
       .orderBy(desc(members.active), asc(members.name));
@@ -32,6 +36,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const auth = await authenticate(request);
+  if (auth instanceof Response) return auth;
   try {
     const body = await request.json();
     const name = cleanText(body.name);
@@ -64,7 +70,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const [member] = await db
+    const database = await getDb();
+    const [member] = await database
       .insert(members)
       .values({
         name,

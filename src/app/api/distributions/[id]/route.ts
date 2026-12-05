@@ -1,16 +1,20 @@
 import { asc, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { distributionAllocations, distributions } from "@/db/schema";
+import { authenticate } from "@/lib/auth-server";
 
 export const dynamic = "force-dynamic";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-export async function GET(_request: Request, context: RouteContext) {
+export async function GET(request: Request, context: RouteContext) {
+  const auth = await authenticate(request);
+  if (auth instanceof Response) return auth;
   try {
     const { id } = await context.params;
-    const [distribution] = await db
+    const database = await getDb();
+    const [distribution] = await database
       .select()
       .from(distributions)
       .where(eq(distributions.id, id))
@@ -23,7 +27,7 @@ export async function GET(_request: Request, context: RouteContext) {
       );
     }
 
-    const allocations = await db
+    const allocations = await database
       .select()
       .from(distributionAllocations)
       .where(eq(distributionAllocations.distributionId, id))
@@ -39,13 +43,16 @@ export async function GET(_request: Request, context: RouteContext) {
   }
 }
 
-export async function DELETE(_request: Request, context: RouteContext) {
+export async function DELETE(request: Request, context: RouteContext) {
+  const auth = await authenticate(request);
+  if (auth instanceof Response) return auth;
   try {
     const { id } = await context.params;
-    const [distribution] = await db
+    const database = await getDb();
+    const [distribution] = await database
       .delete(distributions)
       .where(eq(distributions.id, id))
-      .returning({ id: distributions.id });
+      .returning();
 
     if (!distribution) {
       return NextResponse.json(
