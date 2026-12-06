@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LoaderCircle,
   LogOut,
+  Undo2,
   Plus,
   Search,
   Settings,
@@ -20,7 +21,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SessionUser } from "@/lib/auth";
 import { apiFetch } from "@/lib/client-api";
 import {
@@ -98,6 +99,44 @@ export function CerDashboard({ currentUser }: { currentUser: SessionUser }) {
     }
   }, []);
 
+  // Annulla (come in Word): ricorda le ultime operazioni della sessione.
+  const undoStack = useRef<Array<{ label: string; undo: () => Promise<void> }>>([]);
+  const [undoCount, setUndoCount] = useState(0);
+  const pushUndo = useCallback((label: string, undo: () => Promise<void>) => {
+    undoStack.current = [...undoStack.current.slice(-19), { label, undo }];
+    setUndoCount(undoStack.current.length);
+  }, []);
+  const undoLast = useCallback(async () => {
+    const azione = undoStack.current.pop();
+    setUndoCount(undoStack.current.length);
+    if (!azione) {
+      notify("Non c’è nulla da annullare.", "error");
+      return;
+    }
+    try {
+      await azione.undo();
+      await loadData();
+      notify("Annullato: " + azione.label);
+    } catch (caught) {
+      notify(
+        caught instanceof Error ? caught.message : "Annullamento non riuscito.",
+        "error",
+      );
+    }
+  }, [loadData, notify]);
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      if (event.key.toLowerCase() !== "z" || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      event.preventDefault();
+      void undoLast();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undoLast]);
+
   useEffect(() => {
     void loadData();
   }, [loadData]);
@@ -127,6 +166,30 @@ export function CerDashboard({ currentUser }: { currentUser: SessionUser }) {
       return next.sort((a, b) => a.name.localeCompare(b.name, "it"));
     });
     setMemberModalOpen(false);
+    const precedente = editingMember;
+    if (precedente) {
+      pushUndo("modifica di " + precedente.name, async () => {
+        const response = await apiFetch(`/api/members/${precedente.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: precedente.name,
+            email: precedente.email ?? "",
+            pod: precedente.pod ?? "",
+            role: precedente.role,
+            sharedEnergyKwh: precedente.sharedEnergyKwh,
+            active: precedente.active,
+            notes: precedente.notes ?? "",
+          }),
+        });
+        if (!response.ok) throw new Error((await response.json()).error || "Annullamento non riuscito.");
+      });
+    } else {
+      pushUndo("nuovo socio " + member.name, async () => {
+        const response = await apiFetch(`/api/members/${member.id}`, { method: "DELETE" });
+        if (!response.ok) throw new Error((await response.json()).error || "Annullamento non riuscito.");
+      });
+    }
     notify(editingMember ? "Dati del socio aggiornati." : "Nuovo socio aggiunto.");
   }
 
@@ -145,6 +208,14 @@ export function CerDashboard({ currentUser }: { currentUser: SessionUser }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Eliminazione non riuscita.");
       setMembers((current) => current.filter((item) => item.id !== member.id));
+      pushUndo("eliminazione di " + member.name, async () => {
+        const response = await apiFetch("/api/restore", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "member", data: member }),
+        });
+        if (!response.ok) throw new Error((await response.json()).error || "Annullamento non riuscito.");
+      });
       notify("Socio eliminato dall’anagrafica.");
     } catch (caught) {
       notify(
@@ -156,6 +227,10 @@ export function CerDashboard({ currentUser }: { currentUser: SessionUser }) {
 
   function handleDistributionSaved(distribution: Distribution) {
     setDistributions((current) => [distribution, ...current]);
+    pushUndo("riparto " + distribution.title, async () => {
+      const response = await apiFetch(`/api/distributions/${distribution.id}`, { method: "DELETE" });
+      if (!response.ok) throw new Error((await response.json()).error || "Annullamento non riuscito.");
+    });
     setActiveTab("history");
   }
 
@@ -198,6 +273,16 @@ export function CerDashboard({ currentUser }: { currentUser: SessionUser }) {
                 {currentUser.role === "admin" ? "Amministratore" : "Operatore"}
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => void undoLast()}
+              disabled={undoCount === 0}
+              title="Annulla l’ultima operazione (Ctrl+Z)"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Undo2 size={16} />
+              <span className="hidden md:inline">Annulla</span>
+            </button>
             <button
               type="button"
               onClick={async () => {
@@ -310,6 +395,7 @@ export function CerDashboard({ currentUser }: { currentUser: SessionUser }) {
                   )
                 }
                 onNotify={notify}
+                onUndoable={pushUndo}
               />
             ) : null}
             {activeTab === "settings" ? (

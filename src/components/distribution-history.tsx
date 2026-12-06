@@ -29,10 +29,12 @@ export function DistributionHistory({
   distributions,
   onDeleted,
   onNotify,
+  onUndoable,
 }: {
   distributions: Distribution[];
   onDeleted: (id: string) => void;
   onNotify: (message: string, type?: "success" | "error") => void;
+  onUndoable?: (label: string, undo: () => Promise<void>) => void;
 }) {
   const [detail, setDetail] = useState<Distribution | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
@@ -94,6 +96,18 @@ export function DistributionHistory({
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Eliminazione non riuscita.");
+      const eliminato = detail;
+      onUndoable?.("eliminazione del riparto " + eliminato.title, async () => {
+        const ripristino = await apiFetch("/api/restore", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "distribution",
+            data: { distribution: eliminato, allocations: eliminato.allocations ?? [] },
+          }),
+        });
+        if (!ripristino.ok) throw new Error((await ripristino.json()).error || "Annullamento non riuscito.");
+      });
       onDeleted(detail.id);
       onNotify("Riparto eliminato.");
       setDetail(null);
