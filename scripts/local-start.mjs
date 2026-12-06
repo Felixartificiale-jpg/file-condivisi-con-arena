@@ -21,20 +21,28 @@ async function ensureLocalSecret() {
 }
 
 function openBrowser(url) {
-  try {
-    if (process.platform === "win32") {
-      spawn("cmd", ["/c", "start", "", url], {
-        detached: true,
-        stdio: "ignore",
-      }).unref();
-    } else if (process.platform === "darwin") {
-      spawn("open", [url], { detached: true, stdio: "ignore" }).unref();
-    } else {
-      spawn("xdg-open", [url], { detached: true, stdio: "ignore" }).unref();
+  const apri = (comando, argomenti) => {
+    try {
+      const processo = spawn(comando, argomenti, { detached: true, stdio: "ignore" });
+      processo.on("error", () => console.log("Apri manualmente " + url));
+      processo.unref();
+    } catch {
+      console.log("Apri manualmente " + url);
     }
-  } catch {
-    console.log(`Apri manualmente ${url}`);
-  }
+  };
+  if (process.platform === "win32") apri("cmd", ["/c", "start", "", url]);
+  else if (process.platform === "darwin") apri("open", [url]);
+  else apri("xdg-open", [url]);
+}
+
+const port0 = process.env.CER_LOCAL_PORT || "3187";
+const giaAttivo = await fetch("http://127.0.0.1:" + port0 + "/api/health", { cache: "no-store" })
+  .then((r) => r.ok).catch(() => false);
+if (giaAttivo) {
+  console.log("CER · Riparto TIP è già in esecuzione su http://127.0.0.1:" + port0);
+  console.log("Chiudi la finestra precedente se vuoi riavviarla.");
+  openBrowser("http://127.0.0.1:" + port0);
+  process.exit(0);
 }
 
 const secret = await ensureLocalSecret();
