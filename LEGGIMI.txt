@@ -1,0 +1,64 @@
+FOTOLIBRO 28 × 20 cm — STRUMENTO LOCALE
+======================================
+
+Un solo file: fotoalbum.html
+Nessuna installazione. Nessun server. Nessun account.
+Le foto non escono dal tuo computer.
+
+COME SI USA
+-----------
+1. Apri fotoalbum.html con doppio clic (Chrome, Edge o Firefox).
+2. Trascina le foto nella colonna a destra, oppure clicca "Trascina qui le foto".
+3. Su una "Pagina foto" trascina una foto dove vuoi, oppure cliccala per aggiungerla.
+4. Clicca una foto sulla pagina per selezionarla:
+   - trascinala per spostarla;
+   - usa il quadratino in basso a destra per cambiarne forma e dimensione;
+   - usa il cerchietto in alto per ruotarla (Maiusc = scatti di 15°);
+   - nel riquadro a destra imposti posizione, rotazione, adattamento
+     (riempi o intera), didascalia (in alto o in basso), e il livello
+     (porta avanti / porta indietro);
+   - Canc elimina la foto; le frecce la spostano (Maiusc + freccia = passi più grandi).
+5. Per scrivere dove vuoi: "+ Casella di testo" aggiunge una casella sulla pagina foto.
+   Scrivi direttamente dentro, la sposti e la ruoti come una foto.
+   Le pagine di testo intere restano disponibili con "+ Pagina testo".
+6. Premi "Stampa / PDF" quando sei pronto.
+
+SALVATAGGIO
+-----------
+- Tutto viene salvato da solo nel browser: foto comprese, con posizione, rotazione e didascalie.
+- "Salva" forza il salvataggio; "Salva e chiudi" salva e chiude la scheda.
+- Riaprendo il file ritrovi il lavoro. Usa sempre lo stesso browser e lo stesso computer.
+- Se cambi computer: "Esporta progetto" scarica il lavoro (senza foto), "Importa progetto"
+  lo riprende. Le foto vanno ricaricate: vengono rimesse al loro posto per nome file.
+- "Svuota" cancella tutto, anche le foto salvate nel browser. Non si annulla.
+
+PER OTTENERE IL PDF DA MANDARE IN TIPOGRAFIA
+--------------------------------------------
+Nella finestra di stampa del browser:
+- Destinazione: "Salva come PDF"
+- Formato carta: 280 × 200 mm (se non c'è, crea un formato personalizzato)
+- Margini: Nessuno
+- Scala: 100%
+- Attiva "Grafica di sfondo"
+
+Ogni pagina del libro corrisponde a una pagina del PDF.
+
+SPECIFICHE PER LA TIPOGRAFIA
+----------------------------
+Formato chiuso:  280 × 200 mm (orizzontale)
+Pagine:          una facciata per foglio, senza segni di taglio
+Colore:          RGB (chiedere la conversione a CMYK alla tipografia)
+Carta consigliata: patinata opaca 170 g, copertina 300 g
+Rilegatura:      punto metallico o cucitura a filo refe
+
+Per una stampa di qualità le foto devono avere almeno 2000 pixel sul lato lungo
+e provenire dagli originali del telefono, non da screenshot o da WhatsApp.
+
+PRIVACY
+-------
+- Le foto restano sul computer: non vengono caricate su internet.
+- Quando invii il PDF alla tipografia, chiedi per iscritto che cancellino
+  gli originali dopo la stampa e che non pubblichino nulla online.
+- Non usare servizi con "galleria pubblica" per le bozze.
+
+Versilia Watt — per uso familiare

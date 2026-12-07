@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotolibro 28 × 20 — lavoro locale</title>
+<style>
+:root{--paper:#faf5e8;--paper2:#f2ead6;--ink:#2b211a;--ink2:#574a3f;--line:#cdbf9f;--leaf:#566b3f;--accent:#a31d1f;--blue:#1B4B8F}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e6ddc6;color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+header{position:sticky;top:0;z-index:30;background:var(--paper2);border-bottom:2px solid var(--ink);padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{font-size:17px;font-weight:700}
+.brand small{display:block;font:600 10px system-ui,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#stato{font:11px system-ui,Arial,sans-serif;color:var(--ink2);min-width:120px}
+button{font:600 11px system-ui,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 10px;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+button:hover{background:var(--ink);color:var(--paper)}
+button.primary{background:var(--leaf);border-color:var(--leaf);color:#fff}
+button.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+button.danger{border-color:var(--accent);color:var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.pagebar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.pagebar button{padding:4px 7px;font-size:10px}
+.pagebar button.cur{background:var(--ink);color:var(--paper)}
+.sheetwrap{margin:0 auto 26px;max-width:820px}
+.sheet{position:relative;width:100%;aspect-ratio:280/200;background:var(--paper);box-shadow:0 14px 34px -18px rgba(43,33,26,.6);overflow:hidden;border:1px solid rgba(43,33,26,.15)}
+.sheet.sel{outline:2px solid var(--leaf);outline-offset:2px}
+.badge{position:absolute;bottom:4mm;right:6mm;font:9px system-ui,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:rgba(43,33,26,.45);pointer-events:none}
+.item{position:absolute;touch-action:none;cursor:move;user-select:none}
+.item img{width:100%;height:100%;display:block;pointer-events:none}
+.item.sel{outline:1px dashed var(--leaf)}
+.item .missing{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(43,33,26,.06);font:10px system-ui,Arial,sans-serif;color:var(--ink2);border:1px dashed rgba(43,33,26,.3);text-align:center;padding:4px}
+.item .capt{position:absolute;left:0;right:0;bottom:0;background:rgba(250,245,232,.9);font-style:italic;font-size:12px;line-height:1.3;padding:2px 5px;color:var(--ink2);pointer-events:none}
+.item .capt.top{top:0;bottom:auto}
+.item .txt{width:100%;height:100%;outline:none;font-size:var(--fs,16px);line-height:1.35;padding:2px;white-space:pre-wrap;overflow:hidden;cursor:text}
+.handle,.rot{position:absolute;width:12px;height:12px;background:#fff;border:1px solid var(--leaf);display:none}
+.handle{right:-7px;bottom:-7px;cursor:nwse-resize}
+.rot{left:50%;top:-24px;margin-left:-6px;border-radius:50%;cursor:grab}
+.item.sel .handle,.item.sel .rot{display:block}
+.cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14mm}
+.cover h1{font-size:34px;margin:0 0 6px;font-weight:700}
+.cover .sub{font-style:italic;font-size:16px;color:var(--ink2);margin:0}
+.cover .name{font:11px system-ui,Arial,sans-serif;letter-spacing:.26em;text-transform:uppercase;margin-top:18px;color:var(--ink2)}
+.cover .rule{width:60%;height:3px;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);margin:14px 0}
+.textpage{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:20mm;gap:12px}
+.textpage .big{font-size:26px;font-weight:700;line-height:1.15;margin:0;outline:none}
+.textpage .txt{font-size:14px;line-height:1.6;margin:0;white-space:pre-wrap;outline:none}
+aside{position:sticky;top:74px;max-height:calc(100vh - 90px);overflow:auto;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--paper);border:1px solid var(--line);padding:12px}
+.box h2{font:600 10px system-ui,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink2);margin:0 0 8px}
+.field{display:block;margin-bottom:8px}
+.field span{display:block;font:9px system-ui,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:3px}
+.field input,.field textarea,.field select{width:100%;padding:6px 7px;border:1px solid rgba(43,33,26,.35);background:#fff;font:13px Georgia,serif;color:var(--ink)}
+.field textarea{min-height:56px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rowbtn{display:flex;gap:6px;margin-top:6px}
+.rowbtn button{flex:1;padding:6px 4px;font-size:10px}
+.dropzone{border:2px dashed rgba(43,33,26,.35);padding:14px 8px;text-align:center;cursor:pointer;margin-bottom:10px}
+.dropzone:hover,.dropzone.over{border-color:var(--leaf);background:rgba(86,107,63,.08)}
+.dropzone strong{display:block;font:11px system-ui,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.dropzone span{display:block;font-size:11px;color:var(--ink2);margin-top:3px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.thumb{position:relative;aspect-ratio:1;overflow:hidden;background:var(--paper2);border:1px solid rgba(43,33,26,.2);cursor:grab}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.thumb.used{opacity:.45}
+.note{font-size:11px;line-height:1.45;color:var(--ink2);margin:6px 0 0;border-left:2px solid var(--leaf);padding-left:8px}
+.hint{font:11px system-ui,Arial,sans-serif;color:var(--ink2);text-align:center}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;font:12px system-ui,Arial,sans-serif;z-index:100;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1}
+@page{size:280mm 200mm;margin:0}
+@media print{
+  header,aside,.pagebar,.hint,.toast,.handle,.rot,.no-print{display:none!important}
+  main{display:block;padding:0;margin:0}
+  .sheetwrap{max-width:none;margin:0}
+  .sheet{width:280mm;height:200mm;aspect-ratio:auto;box-shadow:none;border:0;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .sheet.sel,.item.sel{outline:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Fotolibro 28 × 20 <small>lavoro locale · salvataggio automatico</small></div>
+  <div class="actions">
+    <span id="stato"></span>
+    <button id="btnSalva" class="primary">Salva</button>
+    <button id="btnChiudi" class="blue">Salva e chiudi</button>
+    <button id="btnCover">Copertina</button>
+    <button id="btnFree">+ Pagina foto</button>
+    <button id="btnTesto">+ Casella di testo</button>
+    <button id="btnText">+ Pagina testo</button>
+    <button id="btnAuto">Impagina automatico</button>
+    <button id="btnPrint">Stampa / PDF</button>
+    <button id="btnExport">Esporta progetto</button>
+    <button id="btnImport">Importa progetto</button>
+    <input type="file" id="fileProj" accept=".json,application/json" hidden>
+    <button id="btnClear" class="danger">Svuota</button>
+  </div>
+</header>
+<main>
+  <section>
+    <div class="pagebar" id="pagebar"></div>
+    <div id="pages"></div>
+    <p class="hint">Per il PDF: <strong>Stampa / PDF</strong>, poi “Salva come PDF”. Formato 280 × 200 mm, margini nessuno, grafica di sfondo attiva.</p>
+  </section>
+  <aside>
+    <div class="box">
+      <h2>Libro</h2>
+      <label class="field"><span>Titolo</span><input id="fTitle"></label>
+      <label class="field"><span>Sottotitolo</span><input id="fSub"></label>
+      <label class="field"><span>Nome / dedica</span><input id="fName"></label>
+    </div>
+    <div class="box">
+      <h2>Foto (<span id="count">0</span>)</h2>
+      <div class="dropzone" id="drop"><strong>Trascina qui le foto</strong><span>o clicca · JPG, PNG</span><input type="file" id="file" accept="image/*" multiple hidden></div>
+      <div class="thumbs" id="thumbs"></div>
+      <p class="note">Trascina una foto su una pagina foto per metterla dove vuoi, oppure cliccala per aggiungerla alla pagina attuale.</p>
+    </div>
+    <div class="box" id="inspector"></div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var DB_NOME = "fotolibro-28x20", DB_VERSIONE = 1, STORE_PROGETTO = "progetto", STORE_FOTO = "foto";
+var state = { meta:{ title:"La nostra bambina", sub:"Un album per i nonni", name:"" }, pages:[], photos:{} };
+var sel = { page:0, item:null };
+var drag = null, salvaTimer = null, savedPhotoIds = {};
+var LAYOUTS = {
+  full:[{x:0,y:0,w:100,h:100}],
+  duo:[{x:0,y:0,w:50,h:100},{x:50,y:0,w:50,h:100}],
+  duoH:[{x:0,y:0,w:100,h:50},{x:0,y:50,w:100,h:50}],
+  trio:[{x:0,y:0,w:62,h:100},{x:62,y:0,w:38,h:50},{x:62,y:50,w:38,h:50}],
+  trioR:[{x:38,y:0,w:62,h:100},{x:0,y:0,w:38,h:50},{x:0,y:50,w:38,h:50}],
+  quad:[{x:0,y:0,w:50,h:50},{x:50,y:0,w:50,h:50},{x:0,y:50,w:50,h:50},{x:50,y:50,w:50,h:50}]
+};
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- utilità ---------- */
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]; }); }
+function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+function toast(m){ var t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove("show"); },2800); }
+function pageOf(){ return state.pages[sel.page] || null; }
+function itemOf(p,id){ var r=null; (p.items||[]).forEach(function(i){ if(i.id===id) r=i; }); return r; }
+function selItem(){ var p=pageOf(); return (p && sel.item) ? itemOf(p, sel.item) : null; }
+function photoById(id){ return id ? (state.photos[id] || null) : null; }
+function photoByName(n){ for (var k in state.photos){ if (state.photos[k].name === n) return state.photos[k]; } return null; }
+function fotoDi(it){
+  var f = photoById(it.photoId);
+  if (!f && it.photoName){ f = photoByName(it.photoName); if (f) it.photoId = f.id; }
+  return f;
+}
+function maxZ(p){ var m=0; (p.items||[]).forEach(function(i){ m=Math.max(m, i.z||0); }); return m; }
+function minZ(p){ var m=0; (p.items||[]).forEach(function(i){ m=Math.min(m, i.z||0); }); return m; }
+
+/* ---------- memorizzazione nel browser (IndexedDB) ---------- */
+var dbPromessa = null;
+function apriDB(){
+  if (dbPromessa) return dbPromessa;
+  dbPromessa = new Promise(function(res, rej){
+    var r = indexedDB.open(DB_NOME, DB_VERSIONE);
+    r.onupgradeneeded = function(){ r.result.createObjectStore(STORE_PROGETTO); r.result.createObjectStore(STORE_FOTO); };
+    r.onsuccess = function(){ res(r.result); };
+    r.onerror = function(){ rej(r.error); };
+  });
+  return dbPromessa;
+}
+function scrivi(store, chiave, valore){
+  return apriDB().then(function(db){ return new Promise(function(res, rej){
+    var t = db.transaction(store, "readwrite");
+    t.objectStore(store).put(valore, chiave);
+    t.oncomplete = function(){ res(); };
+    t.onerror = function(){ rej(t.error); };
+  }); });
+}
+function leggi(store, chiave){
+  return apriDB().then(function(db){ return new Promise(function(res, rej){
+    var t = db.transaction(store, "readonly");
+    var q = t.objectStore(store).get(chiave);
+    t.oncomplete = function(){ res(q.result); };
+    t.onerror = function(){ rej(t.error); };
+  }); });
+}
+function leggiTutteLeFoto(){
+  return apriDB().then(function(db){ return new Promise(function(res, rej){
+    var out = {};
+    var t = db.transaction(STORE_FOTO, "readonly");
+    var c = t.objectStore(STORE_FOTO).openCursor();
+    c.onsuccess = function(){ var cur = c.result; if (cur){ out[cur.key] = cur.value; cur.continue(); } };
+    t.oncomplete = function(){ res(out); };
+    t.onerror = function(){ rej(t.error); };
+  }); });
+}
+function svuotaDB(){
+  return apriDB().then(function(db){ return new Promise(function(res, rej){
+    var t = db.transaction([STORE_PROGETTO, STORE_FOTO], "readwrite");
+    t.objectStore(STORE_PROGETTO).clear();
+    t.objectStore(STORE_FOTO).clear();
+    t.oncomplete = function(){ res(); };
+    t.onerror = function(){ rej(t.error); };
+  }); });
+}
+function datiProgetto(){
+  return {
+    v: 2,
+    meta: state.meta,
+    pages: state.pages.map(function(p){
+      var copia = JSON.parse(JSON.stringify(p));
+      copia.items = (p.items || []).map(function(i){
+        var c = JSON.parse(JSON.stringify(i));
+        var f = photoById(i.photoId);
+        if (f) c.photoName = f.name;
+        return c;
+      });
+      return copia;
+    })
+  };
+}
+function salvaOra(){
+  clearTimeout(salvaTimer); salvaTimer = null;
+  var stato = $("stato"); stato.textContent = "Salvataggio…";
+  var attese = [];
+  Object.keys(state.photos).forEach(function(id){
+    if (savedPhotoIds[id]) return;
+    var f = state.photos[id];
+    attese.push(scrivi(STORE_FOTO, id, { name:f.name, w:f.w, h:f.h, blob:f.blob }).then(function(){ savedPhotoIds[id] = true; }));
+  });
+  attese.push(scrivi(STORE_PROGETTO, "corrente", datiProgetto()));
+  return Promise.all(attese).then(function(){
+    var o = new Date();
+    stato.textContent = "Salvato alle " + String(o.getHours()).padStart(2,"0") + ":" + String(o.getMinutes()).padStart(2,"0");
+  }).catch(function(){ stato.textContent = "Salvataggio non riuscito"; });
+}
+function salvaSoon(){ clearTimeout(salvaTimer); salvaTimer = setTimeout(salvaOra, 350); }
+
+function caricaTutto(){
+  return Promise.all([leggi(STORE_PROGETTO, "corrente"), leggiTutteLeFoto()]).then(function(r){
+    var dati = r[0], foto = r[1];
+    Object.keys(foto).forEach(function(id){
+      var v = foto[id];
+      if (!v || !v.blob) return;
+      state.photos[id] = { id:id, name:v.name, w:v.w, h:v.h, blob:v.blob, url:URL.createObjectURL(v.blob) };
+      savedPhotoIds[id] = true;
+    });
+    return dati ? applicaProgetto(dati) : false;
+  });
+}
+
+/* ---------- progetto ---------- */
+function paginaLibera(){ return { id:uid("pg"), kind:"free", items:[] }; }
+function nuovoProgetto(){
+  state.pages = [
+    paginaLibera(),
+    { id:uid("pg"), kind:"cover", back:true, items:[] }
+  ];
+  sel.page = 0; sel.item = null;
+}
+function convertiPaginaVecchia(p){
+  if (p.kind) return p;
+  var tipo = p.layout === "cover" ? "cover" : (p.layout === "text" ? "text" : "free");
+  var out = { id:uid("pg"), kind:tipo, back:!!p.back, big:p.big||"", txt:p.txt||"", items:[] };
+  if (tipo === "free" && LAYOUTS[p.layout]){
+    LAYOUTS[p.layout].forEach(function(s, si){
+      var nome = p.names && p.names[si];
+      if (nome) out.items.push({ id:uid("it"), type:"photo", photoName:nome, x:s.x, y:s.y, w:s.w, h:s.h, rot:0, z:si+1, fit:"cover", cap:si===0?(p.cap||""):"", capPos:"bottom" });
+    });
+  }
+  return out;
+}
+function applicaProgetto(dati){
+  if (!dati || !Array.isArray(dati.pages) || !dati.pages.length) return false;
+  var pagine = dati.pages.filter(function(p){ return p && (p.kind || p.layout); }).map(convertiPaginaVecchia);
+  if (!pagine.length) return false;
+  state.meta = Object.assign({ title:"", sub:"", name:"" }, dati.meta || {});
+  state.pages = pagine.map(function(p){
+    return { id:p.id||uid("pg"), kind:p.kind, back:!!p.back, big:p.big||"", txt:p.txt||"",
+      items:(p.items||[]).map(function(i){ return Object.assign({}, i, { id:i.id||uid("it") }); }) };
+  });
+  sel.page = 0; sel.item = null;
+  return true;
+}
+
+/* ---------- foto ---------- */
+function registraFoto(file){
+  return new Promise(function(res){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      var ph = { id:uid("ph"), name:file.name, w:img.naturalWidth||1, h:img.naturalHeight||1, blob:file, url:url };
+      state.photos[ph.id] = ph;
+      res(ph);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); res(null); };
+    img.src = url;
+  });
+}
+function addFiles(files){
+  var lista = Array.prototype.slice.call(files).filter(function(f){ return /^image\//.test(f.type); });
+  if (!lista.length){ toast("Nessuna immagine valida."); return; }
+  Promise.all(lista.map(registraFoto)).then(function(){ render(); toast(lista.length + " foto aggiunte"); });
+}
+function nuovoItemFoto(ph, x, y, larghezza){
+  var a = ph.w / ph.h;
+  var altezza = (larghezza * 280 / a) / 200 * 100;
+  return { id:uid("it"), type:"photo", photoId:ph.id, photoName:ph.name, x:x, y:y, w:larghezza, h:altezza,
+    rot:0, z:maxZ(pageOf())+1, fit:"cover", cap:"", capPos:"bottom" };
+}
+function aggiungiFotoAPagina(id){
+  var p = pageOf(); var ph = photoById(id);
+  if (!p || p.kind !== "free"){ toast("Apri una pagina foto per aggiungere la foto."); return; }
+  if (!ph) return;
+  var n = (p.items || []).length;
+  var it = nuovoItemFoto(ph, clamp(8 + (n % 4) * 9, 0, 60), clamp(8 + (n % 4) * 7, 0, 60), 40);
+  p.items = p.items || []; p.items.push(it);
+  sel.item = it.id;
+  render();
+}
+function aggiungiTesto(){
+  var p = pageOf();
+  if (!p || p.kind !== "free"){ toast("Apri una pagina foto per aggiungere la casella di testo."); return; }
+  var it = { id:uid("it"), type:"text", x:10, y:10, w:40, h:15, rot:0, z:maxZ(p)+1, text:"", size:16 };
+  p.items = p.items || []; p.items.push(it);
+  sel.item = it.id;
+  render();
+  var el = document.querySelector('.item[data-id="' + it.id + '"] .txt');
+  if (el){ el.focus(); }
+}
+function eliminaSelezionato(){
+  var p = pageOf(); if (!p || !sel.item) return;
+  p.items = (p.items || []).filter(function(i){ return i.id !== sel.item; });
+  sel.item = null; render();
+}
+
+/* ---------- disegno ---------- */
+function badge(idx){ var b = document.createElement("div"); b.className="badge"; b.textContent="pag. " + (idx+1); return b; }
+function render(){
+  renderPagebar(); renderPages(); renderTray(); renderInspector();
+  $("count").textContent = Object.keys(state.photos).length;
+  $("fTitle").value = state.meta.title || ""; $("fSub").value = state.meta.sub || ""; $("fName").value = state.meta.name || "";
+  salvaSoon();
+}
+function renderPagebar(){
+  var bar = $("pagebar"); bar.innerHTML = "";
+  state.pages.forEach(function(p, i){
+    var b = document.createElement("button");
+    b.textContent = (i+1) + (p.kind==="cover" ? " copertina" : p.kind==="text" ? " testo" : " foto");
+    if (i === sel.page) b.className = "cur";
+    b.addEventListener("click", function(){ sel.page = i; sel.item = null; render(); var el = document.querySelectorAll(".sheetwrap")[i]; if (el && el.scrollIntoView) el.scrollIntoView({behavior:"smooth", block:"center"}); });
+    bar.appendChild(b);
+  });
+}
+function renderPages(){
+  var wrap = $("pages"); wrap.innerHTML = "";
+  state.pages.forEach(function(p, idx){
+    var box = document.createElement("div"); box.className = "sheetwrap";
+    box.appendChild(renderSheet(p, idx));
+    wrap.appendChild(box);
+  });
+}
+function renderSheet(p, idx){
+  var s = document.createElement("div");
+  s.className = "sheet" + (sel.page === idx ? " sel" : "");
+  s.dataset.idx = idx;
+  s.addEventListener("pointerdown", function(e){
+    if (e.target !== s) return;
+    sel.page = idx; sel.item = null;
+    document.querySelectorAll(".item.sel").forEach(function(x){ x.classList.remove("sel"); });
+    renderPagebar(); renderInspector();
+  });
+  if (p.kind === "cover"){
+    var c = document.createElement("div"); c.className = "cover";
+    if (p.back) c.innerHTML = '<p class="name">Fine</p><div class="rule"></div><p class="sub">' + esc(state.meta.name || state.meta.sub || "Con affetto") + '</p>';
+    else c.innerHTML = '<p class="name">' + esc(state.meta.name || "Per i nonni") + '</p><div class="rule"></div><h1>' + esc(state.meta.title || "Il nostro album") + '</h1><p class="sub">' + esc(state.meta.sub || "") + '</p>';
+    s.appendChild(c); s.appendChild(badge(idx)); return s;
+  }
+  if (p.kind === "text"){
+    var tp = document.createElement("div"); tp.className = "textpage";
+    var big = document.createElement("p"); big.className = "big"; big.contentEditable = "true"; big.textContent = p.big || "";
+    big.addEventListener("input", function(){ p.big = big.textContent; salvaSoon(); });
+    var txt = document.createElement("p"); txt.className = "txt"; txt.contentEditable = "true"; txt.textContent = p.txt || "";
+    txt.addEventListener("input", function(){ p.txt = txt.textContent; salvaSoon(); });
+    tp.appendChild(big); tp.appendChild(txt); s.appendChild(tp); s.appendChild(badge(idx)); return s;
+  }
+  // pagina foto libera
+  (p.items || []).slice().sort(function(a,b){ return (a.z||0) - (b.z||0); }).forEach(function(it){
+    s.appendChild(renderItem(p, it, idx));
+  });
+  s.appendChild(badge(idx));
+  s.addEventListener("dragover", function(e){
+    if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "text/photo") >= 0) e.preventDefault();
+  });
+  s.addEventListener("drop", function(e){
+    var id = e.dataTransfer.getData("text/photo");
+    if (!id) return;
+    e.preventDefault();
+    var ph = photoById(id); if (!ph) return;
+    var r = s.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+    sel.page = idx;
+    var it = nuovoItemFoto(ph, clamp(x - 20, 0, 80), clamp(y - 10, 0, 90), 40);
+    p.items = p.items || []; p.items.push(it); sel.item = it.id;
+    render();
+  });
+  return s;
+}
+function aggiornaStile(el, it){
+  el.style.left = it.x + "%"; el.style.top = it.y + "%";
+  el.style.width = it.w + "%"; el.style.height = it.h + "%";
+  el.style.transform = "rotate(" + (it.rot || 0) + "deg)";
+  el.style.zIndex = it.z || 0;
+}
+function renderItem(p, it, idx){
+  var el = document.createElement("div");
+  el.className = "item" + (sel.item === it.id && sel.page === idx ? " sel" : "");
+  el.dataset.id = it.id;
+  aggiornaStile(el, it);
+  if (it.type === "photo"){
+    var f = fotoDi(it);
+    if (f){
+      var img = document.createElement("img"); img.src = f.url; img.alt = "";
+      img.style.objectFit = it.fit === "contain" ? "contain" : "cover";
+      el.appendChild(img);
+    } else {
+      var m = document.createElement("div"); m.className = "missing";
+      m.textContent = "foto mancante" + (it.photoName ? ": " + it.photoName : "");
+      el.appendChild(m);
+    }
+    if (it.cap){
+      var c = document.createElement("div"); c.className = "capt" + (it.capPos === "top" ? " top" : "");
+      c.textContent = it.cap; el.appendChild(c);
+    }
+  } else {
+    var t = document.createElement("div"); t.className = "txt"; t.contentEditable = "true";
+    t.textContent = it.text || ""; t.style.setProperty("--fs", (it.size || 16) + "px");
+    t.addEventListener("input", function(){ it.text = t.textContent; salvaSoon(); });
+    t.addEventListener("pointerdown", function(e){ if (sel.item === it.id && sel.page === idx) e.stopPropagation(); });
+    el.appendChild(t);
+  }
+  var h = document.createElement("div"); h.className = "handle no-print"; el.appendChild(h);
+  var r = document.createElement("div"); r.className = "rot no-print"; el.appendChild(r);
+  el.addEventListener("pointerdown", function(e){ avviaTrascinamento(e, it, idx, el, "move"); });
+  h.addEventListener("pointerdown", function(e){ e.stopPropagation(); avviaTrascinamento(e, it, idx, el, "resize"); });
+  r.addEventListener("pointerdown", function(e){ e.stopPropagation(); avviaTrascinamento(e, it, idx, el, "rotate"); });
+  return el;
+}
+function selezionaSenzaRidisegnare(idx, itemId, el){
+  sel.page = idx; sel.item = itemId;
+  document.querySelectorAll(".item.sel").forEach(function(x){ x.classList.remove("sel"); });
+  document.querySelectorAll(".sheet.sel").forEach(function(x){ x.classList.remove("sel"); });
+  if (el) el.classList.add("sel");
+  var sh = document.querySelector('.sheet[data-idx="' + idx + '"]'); if (sh) sh.classList.add("sel");
+  renderPagebar(); renderInspector();
+}
+function avviaTrascinamento(e, it, idx, el, modo){
+  if (e.button !== 0) return;
+  e.preventDefault();
+  selezionaSenzaRidisegnare(idx, it.id, el);
+  var sheet = el.parentNode; var R = sheet.getBoundingClientRect();
+  drag = { it:it, modo:modo, sx:e.clientX, sy:e.clientY, ox:it.x, oy:it.y, ow:it.w, oh:it.h, R:R, el:el,
+    cx: R.left + (it.x + it.w/2) / 100 * R.width, cy: R.top + (it.y + it.h/2) / 100 * R.height };
+  window.addEventListener("pointermove", muovi);
+  window.addEventListener("pointerup", rilascia);
+}
+function muovi(e){
+  if (!drag) return;
+  var d = drag, it = d.it, R = d.R;
+  var dx = (e.clientX - d.sx) / R.width * 100, dy = (e.clientY - d.sy) / R.height * 100;
+  if (d.modo === "move"){ it.x = clamp(d.ox + dx, -30, 100); it.y = clamp(d.oy + dy, -30, 100); }
+  else if (d.modo === "resize"){ it.w = clamp(d.ow + dx, 3, 200); it.h = clamp(d.oh + dy, 3, 200); }
+  else if (d.modo === "rotate"){
+    var ang = Math.atan2(e.clientX - d.cx, -(e.clientY - d.cy)) * 180 / Math.PI;
+    if (e.shiftKey) ang = Math.round(ang / 15) * 15;
+    it.rot = Math.round(ang);
+  }
+  aggiornaStile(d.el, it);
+}
+function rilascia(){
+  window.removeEventListener("pointermove", muovi);
+  window.removeEventListener("pointerup", rilascia);
+  if (drag){ drag = null; renderInspector(); salvaSoon(); }
+}
+
+function renderTray(){
+  var t = $("thumbs"); t.innerHTML = "";
+  var usate = {};
+  state.pages.forEach(function(p){ (p.items || []).forEach(function(i){ var f = fotoDi(i); if (f) usate[f.id] = true; }); });
+  Object.keys(state.photos).forEach(function(id){
+    var f = state.photos[id];
+    var d = document.createElement("div"); d.className = "thumb" + (usate[id] ? " used" : ""); d.draggable = true; d.title = f.name;
+    var im = document.createElement("img"); im.src = f.url; im.alt = ""; d.appendChild(im);
+    d.addEventListener("dragstart", function(e){ e.dataTransfer.setData("text/photo", id); e.dataTransfer.effectAllowed = "copy"; });
+    d.addEventListener("click", function(){ aggiungiFotoAPagina(id); });
+    t.appendChild(d);
+  });
+}
+
+function campoNumero(id, etichetta, valore){
+  return '<label class="field"><span>' + etichetta + '</span><input id="' + id + '" type="number" step="0.5" value="' + Number(valore || 0).toFixed(1).replace(/\.0$/, "") + '"></label>';
+}
+function legaNumero(id, campo, minimo){
+  var el = $(id); if (!el) return;
+  el.addEventListener("change", function(){
+    var it = selItem(); if (!it) return;
+    var v = parseFloat(el.value); if (!isFinite(v)) return;
+    it[campo] = minimo !== undefined ? Math.max(minimo, v) : v;
+    renderPages(); salvaSoon();
+  });
+}
+function renderInspector(){
+  var box = $("inspector"); var p = pageOf(); var it = selItem();
+  if (!it){
+    var h = '<h2>Pagina</h2><p class="note">Seleziona una foto o un testo sulla pagina per modificarlo. Con Canc lo elimini; con le frecce lo sposti.</p>';
+    if (p && p.kind !== "cover" && state.pages.length > 1) h += '<div class="rowbtn"><button id="btnDelPage" class="danger">Elimina pagina</button></div>';
+    box.innerHTML = h;
+    var bd = $("btnDelPage"); if (bd) bd.addEventListener("click", eliminaPagina);
+    return;
+  }
+  var html = '<h2>' + (it.type === "photo" ? "Foto" : "Testo") + '</h2>';
+  html += '<div class="grid2">' + campoNumero("iX","X (%)",it.x) + campoNumero("iY","Y (%)",it.y) + campoNumero("iW","Larghezza (%)",it.w) + campoNumero("iH","Altezza (%)",it.h) + '</div>';
+  html += campoNumero("iRot", "Rotazione (gradi)", it.rot || 0);
+  if (it.type === "photo"){
+    html += '<label class="field"><span>Adattamento</span><select id="iFit"><option value="cover"' + (it.fit !== "contain" ? " selected" : "") + '>Riempi (ritaglia)</option><option value="contain"' + (it.fit === "contain" ? " selected" : "") + '>Intera (senza ritaglio)</option></select></label>';
+    html += '<label class="field"><span>Didascalia</span><textarea id="iCap">' + esc(it.cap || "") + '</textarea></label>';
+    html += '<label class="field"><span>Didascalia</span><select id="iCapPos"><option value="bottom">In basso</option><option value="top"' + (it.capPos === "top" ? " selected" : "") + '>In alto</option></select></label>';
+  } else {
+    html += campoNumero("iSize", "Dimensione testo (px)", it.size || 16);
+  }
+  html += '<div class="rowbtn"><button id="iUp">Porta avanti</button><button id="iDown">Porta indietro</button></div>';
+  html += '<div class="rowbtn"><button id="iDup">Duplica</button><button id="iDel" class="danger">Elimina</button></div>';
+  box.innerHTML = html;
+  legaNumero("iX","x"); legaNumero("iY","y"); legaNumero("iW","w",3); legaNumero("iH","h",3); legaNumero("iRot","rot");
+  legaNumero("iSize","size",6);
+  var fit = $("iFit"); if (fit) fit.addEventListener("change", function(){ it.fit = fit.value; renderPages(); salvaSoon(); });
+  var cap = $("iCap"); if (cap) cap.addEventListener("input", function(){ it.cap = cap.value; renderPages(); salvaSoon(); });
+  var cpos = $("iCapPos"); if (cpos) cpos.addEventListener("change", function(){ it.capPos = cpos.value; renderPages(); salvaSoon(); });
+  $("iUp").addEventListener("click", function(){ it.z = maxZ(p) + 1; render(); });
+  $("iDown").addEventListener("click", function(){ it.z = minZ(p) - 1; render(); });
+  $("iDup").addEventListener("click", function(){
+    var copia = JSON.parse(JSON.stringify(it));
+    copia.id = uid("it"); copia.x = clamp(it.x + 3, -30, 100); copia.y = clamp(it.y + 3, -30, 100); copia.z = maxZ(p) + 1;
+    p.items.push(copia); sel.item = copia.id; render();
+  });
+  $("iDel").addEventListener("click", eliminaSelezionato);
+}
+function eliminaPagina(){
+  if (state.pages.length <= 1) return;
+  var p = pageOf(); if (!p) return;
+  if (!window.confirm("Eliminare questa pagina?")) return;
+  state.pages.splice(sel.page, 1);
+  sel.page = Math.max(0, Math.min(sel.page, state.pages.length - 1)); sel.item = null;
+  render();
+}
+
+/* ---------- tastiera ---------- */
+document.addEventListener("keydown", function(e){
+  var t = e.target;
+  if (t && t.closest && t.closest("input, textarea, select, [contenteditable='true']")) return;
+  var it = selItem(); if (!it) return;
+  if (e.key === "Delete" || e.key === "Backspace"){ e.preventDefault(); eliminaSelezionato(); return; }
+  var passo = e.shiftKey ? 2 : 0.5;
+  var mappa = { ArrowLeft:[-passo,0], ArrowRight:[passo,0], ArrowUp:[0,-passo], ArrowDown:[0,passo] };
+  if (mappa[e.key]){ e.preventDefault(); it.x += mappa[e.key][0]; it.y += mappa[e.key][1]; render(); }
+});
+document.addEventListener("input", salvaSoon);
+window.addEventListener("beforeunload", function(){ if (salvaTimer) salvaOra(); });
+
+/* ---------- pulsanti ---------- */
+$("btnSalva").addEventListener("click", function(){ salvaOra().then(function(){ toast("Salvato."); }); });
+$("btnChiudi").addEventListener("click", function(){
+  salvaOra().then(function(){
+    toast("Tutto salvato. Puoi chiudere la scheda.");
+    setTimeout(function(){ window.close(); }, 400);
+  });
+});
+$("btnCover").addEventListener("click", function(){
+  if (state.pages[0] && state.pages[0].kind !== "cover") state.pages.unshift({ id:uid("pg"), kind:"cover", back:false, items:[] });
+  var ult = state.pages[state.pages.length-1];
+  if (!(ult && ult.kind === "cover" && ult.back)) state.pages.push({ id:uid("pg"), kind:"cover", back:true, items:[] });
+  render(); toast("Copertina e retro pronti");
+});
+$("btnFree").addEventListener("click", function(){ state.pages.push(paginaLibera()); sel.page = state.pages.length-1; sel.item = null; render(); });
+$("btnTesto").addEventListener("click", aggiungiTesto);
+$("btnText").addEventListener("click", function(){ state.pages.push({ id:uid("pg"), kind:"text", big:"", txt:"", items:[] }); sel.page = state.pages.length-1; sel.item = null; render(); });
+$("btnAuto").addEventListener("click", function(){
+  var fotos = Object.keys(state.photos).map(function(k){ return state.photos[k]; });
+  if (!fotos.length){ toast("Aggiungi prima qualche foto."); return; }
+  var haContenuto = state.pages.some(function(p){
+    return (p.kind === "text" && (p.big || p.txt)) || (p.items || []).length > 0;
+  });
+  if (haContenuto && !window.confirm("L'impaginazione automatica sostituisce le pagine attuali, testi e didascalie compresi. Continuare?")) return;
+  var pagine = [];
+  var cicli = ["full","duo","full","trio","duoH","quad"], ci = 0, k = 0;
+  while (k < fotos.length){
+    var lay = cicli[ci % cicli.length]; ci++;
+    var slot = LAYOUTS[lay], items = [];
+    slot.forEach(function(s, si){
+      var ph = fotos[k + si]; if (!ph) return;
+      items.push({ id:uid("it"), type:"photo", photoId:ph.id, photoName:ph.name, x:s.x, y:s.y, w:s.w, h:s.h, rot:0, z:si+1, fit:"cover", cap:"", capPos:"bottom" });
+    });
+    pagine.push({ id:uid("pg"), kind:"free", items:items });
+    k += slot.length;
+  }
+  pagine.push({ id:uid("pg"), kind:"cover", back:true, items:[] });
+  state.pages = pagine; sel.page = 0; sel.item = null;
+  render(); toast("Impaginate " + pagine.length + " pagine: ora puoi spostare le foto a piacere");
+});
+$("btnPrint").addEventListener("click", function(){
+  toast("Scegli 280 × 200 mm e margini: nessuno");
+  setTimeout(function(){ window.print(); }, 400);
+});
+$("btnExport").addEventListener("click", function(){
+  var blob = new Blob([JSON.stringify(datiProgetto(), null, 2)], { type:"application/json" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a"); a.href = url;
+  a.download = "fotolibro-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  toast("Progetto esportato (senza foto: restano quelle sul computer).");
+});
+$("btnImport").addEventListener("click", function(){ $("fileProj").click(); });
+$("fileProj").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  var lettore = new FileReader();
+  lettore.onload = function(){
+    var dati = null; try { dati = JSON.parse(lettore.result); } catch(err){ dati = null; }
+    if (!applicaProgetto(dati)){ toast("File non valido: non è un progetto del fotolibro."); return; }
+    render(); toast("Progetto importato. Ricarica le foto per rivederle.");
+  };
+  lettore.readAsText(f);
+});
+$("btnClear").addEventListener("click", function(){
+  if (!window.confirm("Svuotare tutto il progetto e le foto salvate nel browser?")) return;
+  state.photos = {}; savedPhotoIds = {};
+  svuotaDB().then(function(){ nuovoProgetto(); render(); toast("Progetto azzerato"); });
+});
+$("fTitle").addEventListener("input", function(){ state.meta.title = $("fTitle").value; renderPages(); salvaSoon(); });
+$("fSub").addEventListener("input", function(){ state.meta.sub = $("fSub").value; renderPages(); salvaSoon(); });
+$("fName").addEventListener("input", function(){ state.meta.name = $("fName").value; renderPages(); salvaSoon(); });
+var drop = $("drop");
+drop.addEventListener("click", function(){ $("file").click(); });
+$("file").addEventListener("change", function(e){ addFiles(e.target.files); e.target.value = ""; });
+["dragenter","dragover"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.add("over"); }); });
+["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev, function(e){ e.preventDefault(); drop.classList.remove("over"); }); });
+drop.addEventListener("drop", function(e){ if (e.dataTransfer.files && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+
+/* ---------- avvio ---------- */
+window.__fotolibro = { state:state, registraFoto:registraFoto, salvaOra:salvaOra, caricaTutto:caricaTutto,
+  aggiungiFotoAPagina:aggiungiFotoAPagina, render:render, datiProgetto:datiProgetto };
+caricaTutto().then(function(ripreso){
+  if (!ripreso) nuovoProgetto();
+  sel.page = 0; render();
+  toast(ripreso ? "Progetto ripreso dal browser." : "Pronto: trascina le foto nella colonna a destra");
+}).catch(function(){ nuovoProgetto(); render(); toast("Pronto (memoria del browser non disponibile)."); });
+})();
+</script>
+</body></html>
